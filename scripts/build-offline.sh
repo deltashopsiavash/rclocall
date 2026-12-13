@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/DELTA-offline/packages" dist
-cp rclocall.py haproxy_manager.py install-offline.sh "$tmp/DELTA-offline/"
+cp rclocall.py haproxy_manager.py fou_manager.py install-offline.sh "$tmp/DELTA-offline/"
 cp packages/*.deb "$tmp/DELTA-offline/packages/"
 chmod 0755 "$tmp/DELTA-offline/install-offline.sh"
 
@@ -15,7 +15,7 @@ chmod 0755 "$tmp/DELTA-offline/install-offline.sh"
 cd "$tmp/DELTA-offline"
 echo '6a520259e5b06e86191a25af6d448387cdd2b3d291a0aa956ce272e84d071260  packages/liblua5.4-0_5.4.6-3build2_amd64.deb' | sha256sum -c -
 echo '05df8fef3a26e6535cfe579b0c99c3196e7d9e3390d9be707991d44ab75ffcd6  packages/haproxy_2.8.16-0ubuntu0.24.04.2_amd64.deb' | sha256sum -c -
-sha256sum rclocall.py haproxy_manager.py packages/*.deb > SHA256SUMS
+sha256sum rclocall.py haproxy_manager.py fou_manager.py install-offline.sh packages/*.deb > SHA256SUMS
 )
 tar -czf "$tmp/payload.tar.gz" -C "$tmp" DELTA-offline
 
@@ -48,7 +48,7 @@ marker="$(awk '/^__DELTA_BUNDLE_PAYLOAD__$/ {print NR + 1; exit}' dist/DELTA-off
 tail -n +"$marker" dist/DELTA-offline.run | tar -xz -C "$tmp/verify"
 (cd "$tmp/verify/DELTA-offline" && sha256sum -c SHA256SUMS)
 python3 -m py_compile "$tmp/verify/DELTA-offline/rclocall.py" \
-    "$tmp/verify/DELTA-offline/haproxy_manager.py"
+    "$tmp/verify/DELTA-offline/haproxy_manager.py" "$tmp/verify/DELTA-offline/fou_manager.py"
 bash -n "$tmp/verify/DELTA-offline/install-offline.sh"
 
 echo "DELTA offline bundle created: dist/DELTA-offline.run"

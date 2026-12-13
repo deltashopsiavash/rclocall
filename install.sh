@@ -36,7 +36,7 @@ staging="$(mktemp -d "$BIN_DIR/.delta-upgrade.XXXXXX")"
 trap 'rm -rf "$staging"' EXIT
 cache_token="$(date +%s%N)-$RANDOM"
 
-for name in rclocall.py haproxy_manager.py; do
+for name in rclocall.py haproxy_manager.py fou_manager.py; do
     curl --fail --silent --show-error --location \
         --header 'Cache-Control: no-cache' --header 'Pragma: no-cache' \
         --retry 2 --max-time 90 \
@@ -52,10 +52,11 @@ if ! grep -Fq 'DELTA_LOGO = r"""' "$staging/rclocall.py" ||
     exit 1
 fi
 
-chmod 0755 "$staging/rclocall.py" "$staging/haproxy_manager.py"
+chmod 0755 "$staging/rclocall.py" "$staging/haproxy_manager.py" "$staging/fou_manager.py"
+mv -f "$staging/fou_manager.py" "$BIN_DIR/fou_manager.py"
 mv -f "$staging/rclocall.py" "$BIN_DIR/rclocall.py"
 mv -f "$staging/haproxy_manager.py" "$BIN_DIR/haproxy_manager.py"
-echo '[OK] Verified original cyan DELTA logo and HAProxy installer.'
+echo '[OK] Verified DELTA, HAProxy and FOU source.'
 
 cat > "$LAUNCHER" <<'EOF'
 #!/usr/bin/env bash
@@ -67,5 +68,6 @@ chmod 0755 "$LAUNCHER"
 cp -f "$LAUNCHER" "$LEGACY_LAUNCHER"
 chmod 0755 "$LEGACY_LAUNCHER"
 
+rm -f "$BIN_DIR/.offline"
 echo '[OK] DELTA installed. Opening manager...'
 exec "$LAUNCHER" menu

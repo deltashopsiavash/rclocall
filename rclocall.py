@@ -611,6 +611,7 @@ def menu():
         print(paint('  2) Tunnel Settings', '1;31'))
         print(paint('  3) Install PasarGuard (Foreign only)', '1;35'))
         print(paint('  4) Install HAProxy (Iran only)', '1;36'))
+        print(paint('  5) FOU', '1;34'))
         print(paint('  0) Exit', '1;37'))
         print()
         choice = ask('  Select an option')
@@ -628,6 +629,9 @@ def menu():
             new_page('Install HAProxy (Iran only)')
             install_haproxy()
             pause()
+        elif choice == '5':
+            from fou_manager import menu as fou_menu
+            fou_menu()
         elif choice == '0':
             return
         else:
